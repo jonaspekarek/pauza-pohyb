@@ -83,7 +83,7 @@ function SettingsPage() {
               Zpětná vazba z kamery
             </Label>
             <p className="text-xs text-muted-foreground">
-              Orientační rozpoznání dřepů přímo v zařízení. Kamera se i tak zapíná jen na váš pokyn.
+              Orientační počítání dřepů, kliků o zeď a výponů přímo v zařízení. Ostatní cviky slouží jen jako zrcadlo. Kamera se zapíná jen na váš pokyn.
             </p>
           </div>
           <Switch

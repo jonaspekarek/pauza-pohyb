@@ -10,6 +10,16 @@ import { ProgressRing } from "@/components/pauza/ProgressRing";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EXERCISES, getExercise, REQUIRED_EXERCISE_IDS, requiredBreakPlan, requiredDefaultTarget, voluntaryTarget } from "@/lib/pauza/exercises";
+import {
+  addCameraRep,
+  addManualRep,
+  EMPTY_TALLY,
+  initialBreakMode,
+  removeRep,
+  repLogFields,
+  tallyTotal,
+  type RepTally,
+} from "@/lib/pauza/break-progress";
 import { formatClock } from "@/lib/pauza/logic";
 import { pauzaActions, usePauzaState } from "@/lib/pauza/store";
 import type { ExerciseId } from "@/lib/pauza/types";
@@ -58,9 +68,11 @@ function BreakPage() {
   const exSteps = walk ? cs.requiredBreak.walkSteps : cs.ex[exercise.id].steps;
   const exEasier = walk ? cs.requiredBreak.walkEasier : cs.ex[exercise.id].easier;
   const choices = required ? REQUIRED_EXERCISE_IDS.map((id) => getExercise(id)) : EXERCISES;
-  const [mode, setMode] = useState<"manual" | "camera">("manual");
+  // The rule only preselects this tab; CameraCoach still requires an explicit tap.
+  const [mode, setMode] = useState<"manual" | "camera">(() => initialBreakMode(rule));
   const [phase, setPhase] = useState<Phase>("active");
-  const [count, setCount] = useState(0);
+  const [tally, setTally] = useState<RepTally>(EMPTY_TALLY);
+  const count = tallyTotal(tally);
   const [secondsLeft, setSecondsLeft] = useState(target);
   const [running, setRunning] = useState(false);
   const [bonus, setBonus] = useState(0);
@@ -68,7 +80,7 @@ function BreakPage() {
 
   // Reset progress when the exercise changes.
   useEffect(() => {
-    setCount(0);
+    setTally(EMPTY_TALLY);
     setSecondsLeft(target);
     setRunning(false);
     endRef.current = null;
@@ -95,12 +107,14 @@ function BreakPage() {
 
   function complete() {
     setRunning(false);
+    const progressFields = exercise.kind === "reps"
+      ? repLogFields(tally)
+      : { mode: "manual" as const, amount: Math.round(target - secondsLeft), cameraReps: 0, manualReps: 0 };
     const { bonus: granted } = pauzaActions.logBreak({
       exerciseId: exercise.id,
       ruleId: rule?.id,
-      mode,
+      ...progressFields,
       completed: true,
-      amount: exercise.kind === "reps" ? count : Math.round(target - secondsLeft),
     });
     setBonus(granted);
     setPhase("done");
@@ -108,7 +122,12 @@ function BreakPage() {
 
   function skip() {
     setRunning(false);
-    pauzaActions.logBreak({ exerciseId: exercise.id, ruleId: rule?.id, mode, completed: false });
+    pauzaActions.logBreak({
+      exerciseId: exercise.id,
+      ruleId: rule?.id,
+      mode: tally.camera > 0 ? "camera" : "manual",
+      completed: false,
+    });
     setPhase("skipped");
   }
 
@@ -146,7 +165,7 @@ function BreakPage() {
             Zpět na přehled
           </Button>
           <Button variant="calm" size="xl" className="w-full" onClick={() => {
-              setCount(0);
+              setTally(EMPTY_TALLY);
               setSecondsLeft(target);
               setPhase("active");
             }}
@@ -291,7 +310,7 @@ function BreakPage() {
         <CameraCoach
           exercise={exercise}
           feedbackEnabled={settings.cameraFeedback}
-          onRep={() => setCount((c) => c + 1)}
+          onRep={() => setTally((current) => addCameraRep(current, target))}
         />
       )}
 
@@ -358,13 +377,13 @@ function BreakPage() {
               <Button
                 variant="soft"
                 size="iconLg"
-                onClick={() => setCount((c) => Math.max(0, c - 1))}
+                onClick={() => setTally(removeRep)}
                 disabled={count === 0}
                 aria-label="Odebrat opakování"
               >
                 <Minus />
               </Button>
-              <Button variant={reached ? "soft" : "hero"} size="xl" className="min-w-44" onClick={() => setCount((c) => c + 1)}>
+              <Button variant={reached ? "soft" : "hero"} size="xl" className="min-w-44" onClick={() => setTally(addManualRep)}>
                 <Plus /> Opakování
               </Button>
             </>

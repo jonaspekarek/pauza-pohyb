@@ -8,5 +8,5 @@
 - [ ] "Přeskočit dnes" with undo; midnight rollover while app is open
 - [ ] New "Přehled" page (strong-arm icon): optional height/weight, BMI without adult categories, user-entered weight chart, activity counts, no calories
 - [ ] Full Czech/English/Spanish translations, persisted, default Czech
-- [ ] Camera: honest per-exercise orientational counting, autostart only after explicit tap
+- [x] Fáze 2 – kamera: orientační počítání dřepů, kliků o zeď a výponů; ostatní cviky jen zrcadlo, lokální model/runtime, spuštění jen explicitním tlačítkem
 - [ ] Tests + browser verification of key flows

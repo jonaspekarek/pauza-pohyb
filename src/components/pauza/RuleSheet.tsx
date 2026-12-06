@@ -272,9 +272,9 @@ export function RuleSheet({
             {form.action === "exercise" && (
               <label className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-border p-3">
                 <span>
-                  <span className="block text-sm font-semibold">Zapnout kameru při pauze</span>
+                  <span className="block text-sm font-semibold">Předvybrat kameru pro pauzu</span>
                   <span className="block text-xs text-muted-foreground">
-                    Po stisknutí „Začít“ se rovnou zapne kamera. Nic se nenahrává.
+                    Pauza se otevře na záložce „S kamerou“. Kamera se zapne až po stisknutí tlačítka „Zapnout kameru“. Nic se nenahrává.
                   </span>
                 </span>
                 <input

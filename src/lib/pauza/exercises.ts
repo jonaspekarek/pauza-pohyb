@@ -1,8 +1,9 @@
 import type { FigureSpec, Pose } from "./figure";
 import type { BreakLog, ExerciseId } from "./types";
 
-/** On-device pose counters (MediaPipe). Each one tracks a single joint angle. */
-export type CounterKind = "squat" | "pushup" | "situp" | "crunch" | "bridge" | "jack" | "lunge";
+/** Only exercises with a real, tested counter are marked; everything else is mirror-only. */
+export type { CounterKind } from "./rep-counters";
+import type { CounterKind } from "./rep-counters";
 
 export type ExerciseCategory = "chest" | "core" | "legs" | "fullbody" | "back" | "stretch";
 
@@ -45,21 +46,21 @@ const ex = (e: Exercise) => e;
 
 export const EXERCISES: Exercise[] = [
   // Hrudník
-  ex({ id: "kliky", kind: "reps", target: 10, category: "chest", difficulty: "medium", easierId: "kliky-na-kolenou", met: 8, secPerRep: 2.5, counter: "pushup",
+  ex({ id: "kliky", kind: "reps", target: 10, category: "chest", difficulty: "medium", easierId: "kliky-na-kolenou", met: 8, secPerRep: 2.5,
     figure: { a: PUSH_UP, b: PUSH_DOWN } }),
-  ex({ id: "kliky-na-kolenou", kind: "reps", target: 10, category: "chest", difficulty: "easy", easierId: "kliky-o-zed", met: 4, secPerRep: 2.5, counter: "pushup",
+  ex({ id: "kliky-na-kolenou", kind: "reps", target: 10, category: "chest", difficulty: "easy", easierId: "kliky-o-zed", met: 4, secPerRep: 2.5,
     figure: { a: { torso: 128, tA: -52, sA: -95, uA: 0, fA: 0 }, b: { torso: 108, tA: -72, sA: -98, uA: -60, fA: 59 } } }),
-  ex({ id: "siroke-kliky", kind: "reps", target: 6, category: "chest", difficulty: "hard", easierId: "kliky", met: 8, secPerRep: 2.5, counter: "pushup",
+  ex({ id: "siroke-kliky", kind: "reps", target: 6, category: "chest", difficulty: "hard", easierId: "kliky", met: 8, secPerRep: 2.5,
     figure: { a: { ...PUSH_UP, uA: 12, fA: 12 }, b: { torso: 103, tA: -77, sA: -77, uA: -40, fA: 75 } } }),
-  ex({ id: "kliky-o-zed", kind: "reps", target: 12, category: "chest", difficulty: "easy", met: 3.5, secPerRep: 2.5, counter: "pushup",
+  ex({ id: "kliky-o-zed", kind: "reps", target: 12, category: "chest", difficulty: "easy", met: 3.5, secPerRep: 2.5, counter: "wallPushup",
     figure: { a: { torso: 155, tA: -25, sA: -25, uA: 90, fA: 90 }, b: { torso: 145, tA: -35, sA: -35, uA: 45, fA: 140, dx: 4.5 }, wall: "front" } }),
 
   // Břicho
-  ex({ id: "sklapovacky", kind: "reps", target: 15, category: "core", difficulty: "easy", met: 3.8, secPerRep: 2.5, counter: "crunch",
+  ex({ id: "sklapovacky", kind: "reps", target: 15, category: "core", difficulty: "easy", met: 3.8, secPerRep: 2.5,
     figure: { a: { ...LYING_KNEES, uA: 160, fA: 40 }, b: { ...LYING_KNEES, torso: 118, uA: 188, fA: 68 } } }),
-  ex({ id: "zkracovacky", kind: "reps", target: 12, category: "core", difficulty: "easy", met: 3.5, secPerRep: 2.5, counter: "crunch",
+  ex({ id: "zkracovacky", kind: "reps", target: 12, category: "core", difficulty: "easy", met: 3.5, secPerRep: 2.5,
     figure: { a: { ...LYING_KNEES, uA: -105, fA: -105 }, b: { ...LYING_KNEES, torso: 112, uA: -122, fA: -122 } } }),
-  ex({ id: "sedy-lehy", kind: "reps", target: 12, category: "core", difficulty: "medium", easierId: "sklapovacky", met: 4.5, secPerRep: 3, counter: "situp",
+  ex({ id: "sedy-lehy", kind: "reps", target: 12, category: "core", difficulty: "medium", easierId: "sklapovacky", met: 4.5, secPerRep: 3,
     figure: { a: { ...LYING_KNEES, uA: -100, fA: -100 }, b: { torso: 168, tA: -120, sA: -50, uA: -90, fA: -90 } } }),
   ex({ id: "plank", kind: "time", target: 30, category: "core", difficulty: "medium", met: 4, secPerRep: 1,
     figure: { a: { torso: 103, tA: -77, sA: -77, uA: 0, fA: 90 }, b: { torso: 104.5, tA: -75.5, sA: -75.5, uA: 0, fA: 90 } } }),
@@ -75,19 +76,19 @@ export const EXERCISES: Exercise[] = [
   // Nohy
   ex({ id: "drepy", kind: "reps", target: 15, category: "legs", difficulty: "easy", met: 5, secPerRep: 3, counter: "squat",
     figure: { a: { torso: 180, tA: 0, sA: 0, uA: 90, fA: 90 }, b: SQUAT_LOW } }),
-  ex({ id: "vypady", kind: "reps", target: 10, category: "legs", difficulty: "medium", easierId: "drepy", met: 4, secPerRep: 3, counter: "lunge",
+  ex({ id: "vypady", kind: "reps", target: 10, category: "legs", difficulty: "medium", easierId: "drepy", met: 4, secPerRep: 3,
     figure: { a: { torso: 180, tA: 0, sA: 0, uA: 0, fA: 0 }, b: { torso: 180, tA: 85, sA: 0, tB: -15, sB: -80, uA: 0, fA: 0, dx: 12 } } }),
-  ex({ id: "vypony", kind: "reps", target: 20, category: "legs", difficulty: "easy", met: 3, secPerRep: 1.5,
+  ex({ id: "vypony", kind: "reps", target: 20, category: "legs", difficulty: "easy", met: 3, secPerRep: 1.5, counter: "calfRaise",
     figure: { a: STAND, b: { ...STAND, lift: 4 } } }),
   ex({ id: "sed-u-zdi", kind: "time", target: 30, category: "legs", difficulty: "medium", easierId: "drepy", met: 4, secPerRep: 1,
     figure: { a: { torso: 180, tA: 90, sA: 0, uA: 30, fA: 90 }, b: { torso: 180, tA: 90, sA: 0, uA: 26, fA: 86 }, wall: "back" } }),
-  ex({ id: "most", kind: "reps", target: 12, category: "legs", difficulty: "easy", met: 3.5, secPerRep: 3, counter: "bridge",
+  ex({ id: "most", kind: "reps", target: 12, category: "legs", difficulty: "easy", met: 3.5, secPerRep: 3,
     figure: { a: LYING_KNEES, b: { torso: 70, tA: -110, sA: -33, uA: -80, fA: -90, dx: 1.3 } } }),
-  ex({ id: "drep-s-vyskokem", kind: "reps", target: 10, category: "legs", difficulty: "hard", easierId: "drepy", met: 8, secPerRep: 2.5, counter: "squat",
+  ex({ id: "drep-s-vyskokem", kind: "reps", target: 10, category: "legs", difficulty: "hard", easierId: "drepy", met: 8, secPerRep: 2.5,
     figure: { a: { ...SQUAT_LOW, uA: -30, fA: -20 }, b: { torso: 180, tA: 2, sA: 6, uA: 155, fA: 165, lift: 7 } } }),
 
   // Celé tělo
-  ex({ id: "jumping-jacks", kind: "reps", target: 20, category: "fullbody", difficulty: "medium", easierId: "beh-na-miste", met: 8, secPerRep: 1.2, counter: "jack",
+  ex({ id: "jumping-jacks", kind: "reps", target: 20, category: "fullbody", difficulty: "medium", easierId: "beh-na-miste", met: 8, secPerRep: 1.2,
     figure: { a: FRONT_STAND, b: { torso: 180, tA: 22, sA: 22, tB: -22, sB: -22, uA: 130, fA: 165, uB: -130, fB: -165 }, front: true } }),
   ex({ id: "horolezec", kind: "time", target: 30, category: "fullbody", difficulty: "hard", easierId: "beh-na-miste", met: 8, secPerRep: 1,
     figure: { a: { ...PUSH_UP, tA: 60, sA: -100, tB: -64, sB: -64 }, b: { ...PUSH_UP, tA: -64, sA: -64, tB: 60, sB: -100 } } }),

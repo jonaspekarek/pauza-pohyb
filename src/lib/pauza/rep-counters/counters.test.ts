@@ -93,6 +93,28 @@ describe.each(Object.keys(SETUPS) as CounterKind[])("%s counter", (kind) => {
     for (const f of frames.slice(1)) last = c.update(f);
     expect(last.reps).toBeLessThan(3);
   });
+
+  it("keeps calibration through a short body loss without inventing reps", () => {
+    const c = createCounter(kind);
+    for (const frame of makeFrames(s.pose, () => s.top, 2000, { noise: 0.001 })) c.update(frame);
+    for (let t = 2100; t <= 2300; t += 66) c.update({ t, landmarks: null });
+    const last = c.update({ t: 2400, landmarks: s.pose(s.top) });
+    expect(last.reps).toBe(0);
+    expect(last.calibrated).toBe(true);
+    expect(last.bodyVisible).toBe(true);
+  });
+
+  it("reset clears reps and requires calibration again", () => {
+    const prof = repProfile({ top: s.top, reps: Array.from({ length: 2 }, () => ({ bottom: s.full[0], ms: 2000 })) });
+    const c = createCounter(kind);
+    for (const frame of makeFrames(s.pose, prof.valueAt, prof.total, { noise: 0.001 })) c.update(frame);
+    expect(c.update({ t: prof.total + 100, landmarks: s.pose(s.top) }).reps).toBe(2);
+    c.reset();
+    const last = c.update({ t: 0, landmarks: s.pose(s.top) });
+    expect(last.reps).toBe(0);
+    expect(last.calibrated).toBe(false);
+    expect(last.phase).toBe("calibrating");
+  });
 });
 
 describe("squat specifics", () => {
